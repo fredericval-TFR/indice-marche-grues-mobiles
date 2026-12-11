@@ -52,7 +52,7 @@ Allez sur https://github.com/signup et créez un compte gratuit. Votre nom d'uti
 - **Mise à jour automatique** : chaque lundi à 7 h 47 (heure de Paris en hiver, 8 h 47 en été). GitHub peut avoir quelques minutes de retard.
 - **Mise à jour à la demande** : sur le site, le bouton **Lancer une mise à jour** ouvre la page GitHub du relevé. Cliquez sur **Run workflow**. Seul le propriétaire du dépôt peut le faire. Vos visiteurs voient le bouton, mais il est sans effet pour eux.
 - **En cas de problème** : si un relevé échoue, GitHub vous envoie un e-mail. Les données ne sont jamais modifiées par un relevé raté.
-- **Veille concurrentielle** : elle ne se remplit pas toute seule, car il faut lire la presse. Pour ajouter une ligne, ouvrez `data/veille_concurrence.csv` sur GitHub, cliquez sur le crayon et ajoutez une ligne au format `date;acteur;type;résumé;lien`. Validez avec **Commit changes**. Le site en tiendra compte au relevé suivant. Vous pouvez aussi demander à Claude de vous préparer ces lignes.
+- **Veille concurrentielle** : elle ne se remplit pas toute seule, car il faut lire la presse. Pour ajouter une ligne, ouvrez `veille_concurrence.csv` sur GitHub, cliquez sur le crayon et ajoutez une ligne au format `date;acteur;type;résumé;lien`. Validez avec **Commit changes**. Le site en tiendra compte au relevé suivant. Vous pouvez aussi demander à Claude de vous préparer ces lignes.
 
 ## Ce qu'il faut savoir
 
@@ -67,6 +67,6 @@ Allez sur https://github.com/signup et créez un compte gratuit. Votre nom d'uti
 |---|---|
 | `releve.py` | Relève Mascus, calcule l'indice, met à jour `data/` et régénère le site |
 | `template.html` | Mise en page du site |
-| `data/` | Historique de l'indice, annonces, offre par segment, pays, vendeurs, veille, modèle de référence |
+| fichiers `.csv` et `modele_reference.json` | Historique de l'indice, annonces, offre par segment, pays, vendeurs, veille, modèle de référence |
 | `docs/index.html` | Le site publié par GitHub Pages (régénéré à chaque relevé) |
 | `.github/workflows/releve.yml` | La planification : chaque lundi, plus le bouton « Run workflow » |

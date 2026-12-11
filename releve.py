@@ -13,7 +13,7 @@ Usage :
 import csv, json, math, os, re, sys, time, statistics, urllib.request, datetime, pathlib
 
 D = pathlib.Path(__file__).parent
-DATA = D / 'data'
+DATA = D  # les fichiers de données sont à la racine du dépôt
 MIN_ANNONCES = 150  # en dessous, on considère que Mascus a bloqué le relevé : on ne touche à rien
 
 EU = set('FR DE NL BE LU IT ES PT AT CH PL CZ SK HU RO BG GR HR SI DK SE NO FI IE UK GB EE LV LT RS BA ME MK AL TR CY MT IS'.split())
