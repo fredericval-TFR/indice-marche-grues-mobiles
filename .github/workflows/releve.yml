@@ -1,0 +1,43 @@
+name: Relevé de l'indice des grues
+
+on:
+  schedule:
+    - cron: '47 6 * * 1'   # chaque lundi à 7 h 47, heure de Paris en hiver (6 h 47 UTC)
+  workflow_dispatch:         # bouton « Run workflow » pour lancer une mise à jour à la demande
+
+permissions:
+  contents: write
+
+concurrency:
+  group: releve
+  cancel-in-progress: false
+
+jobs:
+  releve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Préparer le site à partir des données existantes
+        run: python releve.py --site
+
+      - name: Relevé Mascus et calcul de l'indice
+        run: python releve.py
+
+      - name: Enregistrer les nouvelles données et le site
+        if: always()
+        run: |
+          git config user.name "releve-indice"
+          git config user.email "releve-indice@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Aucun changement."
+          else
+            git commit -m "Relevé du $(TZ=Europe/Paris date +%Y-%m-%d)"
+            git push
+          fi
