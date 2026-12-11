@@ -1,0 +1,21 @@
+{
+ "date_base": "2026-12-10",
+ "coefficients": {
+  "const": 9.860863835044944,
+  "ln_capacite": 0.8221835629555032,
+  "age_ans": -0.056528185719178836,
+  "grove": -0.30324066108486525,
+  "tadano": -0.2846684132124341
+ },
+ "r2": 0.9073098319514347,
+ "n": 81,
+ "formule": "prix_ref = exp(const + ln_capacite*ln(t) + age_ans*age + grove*[Grove] + tadano*[Tadano])",
+ "indice": "indice d'un segment = 100 x mediane(prix_annonce / prix_ref) du segment / ratio_median_base_segments[segment] (chaque segment vaut 100 au 10/12/2026)",
+ "ratio_median_base": 0.9826265534375522,
+ "ratio_median_base_segments": {
+  "Tous": 0.9826265534375522,
+  "Liebherr": 0.990387340399153,
+  "Grove": 1.0119035385315442,
+  "Tadano (Faun/Demag)": 0.9745499387863824
+ }
+}

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indice des grues mobiles d'occasion en Europe</title>
+<meta name="claude:search" content="Indice hebdomadaire des prix des grues mobiles d'occasion de 40 à 650 tonnes en Europe (Liebherr, Grove, Tadano), base 100. Grand bandeau sombre et jaune avec l'indice, sa tendance et une jauge, puis graphiques de l'offre, de la décote selon l'âge, un estimateur de prix, la veille concurrentielle et la liste des annonces.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>
+:root{--fg:#1f1e1d;--muted:#6b6a66;--bg:#faf9f5;--panel:#fff;--line:#e6e3da;--ok:#2e7d4f;--bad:#b3392f;--c1:#d97757;--c2:#3b6ea8;--c3:#6a9f58;--grid:#eeece6;--axis:#c9c6bc}
+@media (prefers-color-scheme:dark){:root{--fg:#f0eee6;--muted:#a8a59c;--bg:#1f1e1d;--panel:#2a2927;--line:#3d3b37;--grid:#33322f;--axis:#55534e;--ok:#6cc08b;--bad:#e07a70}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.gm{max-width:1200px;margin:0 auto;padding:28px 20px 60px;display:flex;flex-direction:column;gap:24px}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:30px;margin:0}
+h2{font-size:17px;font-weight:600;margin:0 0 2px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+.lead{margin:8px 0 0;max-width:75ch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+.tile-l{font-size:13px;color:var(--muted)}
+.tile-v{font-family:Georgia,serif;font-size:30px;font-variant-numeric:tabular-nums;margin-top:4px}
+.tile-s{font-size:12px;color:var(--muted);margin-top:4px}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.chart{position:relative;min-height:240px;width:100%}
+.chart svg{display:block;width:100%}
+.chart text{fill:var(--muted);font-size:11px}
+.axis path,.axis line{stroke:var(--axis)}
+.grid line{stroke:var(--grid)}.grid path{display:none}
+.tt{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.12);border-radius:8px;padding:8px 10px;font-size:12px;white-space:nowrap;z-index:2}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600;cursor:default}
+th.sort{cursor:pointer}th.sort:hover{color:var(--fg)}
+td.n,th.n{text-align:right}
+tr.ex td{color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.bar-row{display:grid;grid-template-columns:minmax(90px,42%) 1fr 36px;gap:8px;align-items:center}
+.bar-row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:10px;border-radius:3px;background:var(--c1)}
+.ctrl{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+select,input{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg)}
+details{color:var(--muted)}
+a{color:inherit}
+.foot{font-size:12px;color:var(--muted)}
+.hero{--y:#f5b400;--ink:#16171a;background:radial-gradient(1200px 500px at 85% -10%,#2b2d33 0%,var(--ink) 60%);color:#fff;border-radius:16px;padding:22px 26px 26px;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.hero:before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:repeating-linear-gradient(-45deg,var(--y) 0 18px,var(--ink) 18px 36px)}
+.hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px}
+.brand-tag{font-weight:800;letter-spacing:.12em;font-size:13px;color:var(--y);display:flex;align-items:center;gap:10px}
+.brand-tag .stripe{width:28px;height:4px;background:var(--y);display:inline-block}
+.hero-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--y);color:#16171a;font-weight:700;border:0;border-radius:999px;padding:10px 18px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);font-weight:600}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;margin-top:18px}
+@media (max-width:760px){.hero-grid{grid-template-columns:1fr}}
+.hero-label{text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:rgba(255,255,255,.6);font-weight:600}
+.hero-num{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-top:4px}
+#h-indice{font-family:Georgia,"Times New Roman",serif;font-size:clamp(84px,14vw,168px);line-height:.95;font-variant-numeric:tabular-nums;color:#fff;letter-spacing:-.02em}
+.hero-badge{margin-top:18px;font-size:clamp(18px,2.4vw,26px);font-weight:800;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.12);white-space:nowrap}
+.hero-badge.up{background:#2e9d5b;color:#fff}.hero-badge.down{background:#d0453a;color:#fff}.hero-badge.flat{background:var(--y);color:#16171a}
+.hero-verdict{font-size:clamp(20px,2.6vw,28px);font-weight:700;margin-top:10px;color:var(--y)}
+.gauge{margin-top:18px;max-width:560px}
+.gauge-bar{position:relative;height:14px;border-radius:999px;background:linear-gradient(90deg,#d0453a 0%,#f5b400 50%,#2e9d5b 100%)}
+.gauge-bar span{position:absolute;top:20px;font-size:11px;color:rgba(255,255,255,.65)}
+.g-lo{left:0}.g-mid{left:50%;transform:translateX(-50%)}.g-hi{right:0}
+.gauge-mark{position:absolute;top:-7px;width:6px;height:28px;border-radius:3px;background:#fff;box-shadow:0 0 0 3px #16171a;transform:translateX(-50%);left:50%;transition:left .6s}
+.hero-read{margin:34px 0 0;color:rgba(255,255,255,.82);max-width:62ch;font-size:15px}
+.brand-cards{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.bc{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.07);border-radius:10px;padding:10px 14px;border-left:5px solid var(--c)}
+.bc .bn{font-weight:600}.bc .bv{font-family:Georgia,serif;font-size:26px;font-variant-numeric:tabular-nums}
+.bc .bd{font-size:12px;margin-left:8px;color:rgba(255,255,255,.7)}
+.spark{height:70px;margin-top:6px}.spark svg{width:100%;height:70px;display:block}
+.hero-date{font-size:12px;color:rgba(255,255,255,.55);margin-top:8px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:24px}
+.fact{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px 16px}
+.fact b{display:block;font-family:Georgia,serif;font-weight:400;font-size:32px;color:var(--y);font-variant-numeric:tabular-nums}
+.fact span{font-size:13px;color:rgba(255,255,255,.75)}
+.maj-panel{margin-top:16px;background:rgba(255,255,255,.06);border:1px solid rgba(245,180,0,.45);border-radius:12px;padding:16px 18px}
+.maj-steps{display:flex;flex-direction:column;gap:12px}
+.maj-step{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:rgba(255,255,255,.88)}
+.maj-step>b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--y);color:#16171a;display:grid;place-items:center;font-size:14px}
+.maj-step small,.maj-alt small{color:rgba(255,255,255,.6)}
+.bm{display:inline-block;background:#fff;color:#16171a;font-weight:700;border-radius:6px;padding:4px 10px;text-decoration:none;cursor:grab;border:2px dashed var(--y)}
+.maj-status{margin-top:12px;font-weight:700;color:var(--y)}
+.maj-alt{margin-top:6px}.link{text-decoration:underline;cursor:pointer;color:#fff}
+.web-badge{display:none;font-size:13px;font-weight:700;color:#16171a;background:var(--y);border-radius:999px;padding:8px 14px}
+.web .web-badge{display:inline-block}.web #btn-maj,.web #btn-save,.web #maj-panel{display:none!important}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#16171a;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:9}
+</style>
+</head>
+<body class="__MODE__">
+<div class="gm">
+<section class="hero">
+<div class="hero-top">
+<div class="brand-tag"><span class="stripe"></span>INDICE GRUES MOBILES D'OCCASION · EUROPE</div>
+<div class="hero-actions">
+<span class="web-badge">⟳ Mis à jour automatiquement chaque lundi</span>
+<button class="btn" id="btn-maj" type="button">⟳ Mettre à jour maintenant</button>
+<button class="btn ghost" id="btn-save" type="button" hidden>💾 Enregistrer cette version</button>
+</div>
+</div>
+<div class="maj-panel" id="maj-panel" hidden>
+<div class="maj-steps">
+<div class="maj-step"><b>1</b><div><strong>Première fois seulement :</strong> glissez ce bouton dans votre barre de favoris&nbsp;<a class="bm" id="bm">⟳ Relevé grues</a><br><small>Barre de favoris invisible ? Ctrl+Maj+B (Windows) ou Cmd+Maj+B (Mac).</small></div></div>
+<div class="maj-step"><b>2</b><div><button class="btn" id="btn-mascus" type="button">Ouvrir Mascus</button> <small>L'onglet Mascus s'ouvre à côté de cette page.</small></div></div>
+<div class="maj-step"><b>3</b><div>Dans l'onglet Mascus, cliquez sur le favori <strong>⟳ Relevé grues</strong>. Le relevé prend environ 1 minute, puis cette page se met à jour toute seule.</div></div>
+</div>
+<div class="maj-status" id="maj-status">En attente du relevé…</div>
+<div class="maj-alt"><small>Page Mascus ouverte autrement ? Le favori télécharge alors un fichier « releve-grues-….json » : <label class="link">importez-le ici<input type="file" id="imp" accept=".json,application/json" hidden></label>.</small></div>
+</div>
+<div class="hero-grid">
+<div class="hero-main">
+<div class="hero-label">Indice des prix · base 100 au 10/12/2026</div>
+<div class="hero-num"><span id="h-indice">—</span><span class="hero-badge" id="h-badge">—</span></div>
+<div class="hero-verdict" id="h-verdict">—</div>
+<div class="gauge"><div class="gauge-bar"><span class="g-lo">−20 %</span><span class="g-mid">100</span><span class="g-hi">+20 %</span><div class="gauge-mark" id="h-mark"></div></div></div>
+<p class="hero-read" id="resume"></p>
+</div>
+<div class="hero-side">
+<div class="hero-label">Par marque</div>
+<div class="brand-cards" id="h-marques"></div>
+<div class="hero-label" style="margin-top:18px">Tendance</div>
+<div id="h-spark" class="spark"></div>
+<div class="hero-date" id="h-date"></div>
+</div>
+</div>
+<div class="facts">
+<div class="fact"><b id="f-decote">—</b><span>de décote par an en moyenne</span></div>
+<div class="fact"><b id="f-prime">—</b><span>de prix pour une Liebherr par rapport à une Grove (à caractéristiques égales)</span></div>
+<div class="fact"><b id="f-total">—</b><span>grues 40-650 t en vente en Europe</span></div>
+<div class="fact"><b id="f-median">—</b><span>prix médian affiché (HT)</span></div>
+</div>
+</section>
+
+<header>
+<h1>Le détail du marché</h1>
+<p class="sub">Grues mobiles de 40 à 650 t · Liebherr, Grove, Tadano (y compris Faun et Demag) · annonces Mascus situées en Europe · relevé chaque lundi</p>
+</header>
+
+
+<section class="card">
+<h2>Évolution de l'indice</h2>
+<p class="sub">100 = prix d'une grue « type » au 10/12/2026, à capacité, âge et marque égaux. Au-dessus de 100, le marché se renchérit.</p>
+<div class="legend" id="leg-indice"></div>
+<div class="chart" id="chart-indice"></div>
+</section>
+
+<div class="two">
+<section class="card">
+<h2>Offre en vente par classe de capacité</h2>
+<p class="sub">Nombre d'annonces en ligne au dernier relevé</p>
+<div class="legend" id="leg-offre"></div>
+<div class="chart" id="chart-offre"></div>
+</section>
+<section class="card">
+<h2>Prix affiché selon l'âge</h2>
+<p class="sub">Chaque point est une annonce avec prix (échelle logarithmique, taille = capacité)</p>
+<div class="legend" id="leg-depr"></div>
+<div class="chart" id="chart-depr"></div>
+</section>
+</div>
+
+<section class="card">
+<h2>Estimer une grue</h2>
+<p class="sub">Prix estimé HT d'une grue en état normal, d'après le modèle de référence. Au-delà de 350 t, peu d'annonces affichent un prix : l'estimation est indicative.</p>
+<div class="ctrl">
+<label>Marque <select id="est-marque"><option>Liebherr</option><option>Grove</option><option>Tadano</option></select></label>
+<label>Capacité (t) <input id="est-cap" type="number" min="40" max="650" value="100" style="width:90px"></label>
+<label>Année <input id="est-annee" type="number" min="1985" max="2027" value="2016" style="width:90px"></label>
+<span>→ <b id="est-res" style="font-size:18px;color:var(--fg)">—</b></span>
+</div>
+<div class="tw"><table><thead><tr><th>Capacité</th><th class="n">3 ans</th><th class="n">5 ans</th><th class="n">10 ans</th><th class="n">15 ans</th><th class="n">20 ans</th></tr></thead><tbody id="cote"></tbody></table></div>
+</section>
+
+<div class="two">
+<section class="card">
+<h2>Principaux vendeurs</h2>
+<p class="sub">Nombre d'annonces dans le périmètre suivi</p>
+<div class="bars" id="bars-vendeurs"></div>
+</section>
+<section class="card">
+<h2>Où se trouvent les grues en vente</h2>
+<p class="sub">Nombre d'annonces par pays</p>
+<div class="bars" id="bars-pays"></div>
+</section>
+</div>
+
+<section class="card">
+<h2>Veille concurrentielle</h2>
+<p class="sub">Rachats, fusions et achats de flotte dans le levage, du plus récent au plus ancien</p>
+<div class="tw"><table><thead><tr><th>Date</th><th>Acteur</th><th>Type</th><th>Résumé</th><th>Source</th></tr></thead><tbody id="veille"></tbody></table></div>
+</section>
+
+<section class="card">
+<h2>Annonces avec prix</h2>
+<p class="sub">Écart = prix affiché comparé à la cote de référence. Les lignes grisées sont exclues de l'indice. Cliquez un en-tête pour trier.</p>
+<div class="ctrl"><label>Marque <select id="f-marque"><option value="">Toutes</option><option>Liebherr</option><option>Grove</option><option>Tadano (Faun/Demag)</option></select></label>
+<label>Classe <select id="f-classe"><option value="">Toutes</option><option>40-60 t</option><option>61-100 t</option><option>101-200 t</option><option>201-350 t</option><option>351-650 t</option></select></label>
+<label>Recherche <input id="f-txt" placeholder="LTM 1100, GMK…" style="width:150px"></label></div>
+<div class="tw"><table><thead><tr id="ann-head"></tr></thead><tbody id="annonces"></tbody></table></div>
+</section>
+
+<details><summary>Comment l'indice est calculé</summary>
+<ul>
+<li>Chaque semaine, toutes les annonces Mascus de grues tout-terrain et mobiles Liebherr, Grove et Tadano (Faun et Demag compris, Demag appartenant à Tadano) de 40 à 650 t situées en Europe sont relevées. La capacité vient du nom du modèle (LTM 1100 = 100 t, GMK 5130 = 130 t, ATF 70 = 70 t…). Pièces détachées, grues endommagées et prix aberrants sont écartés.</li>
+<li>Un modèle de référence, calé sur le premier relevé, estime le prix « normal » d'une grue selon sa capacité, son âge et sa marque (81 annonces, R² = 0,91). Il en ressort une décote d'environ 5,5 % par an. À caractéristiques égales, une Grove ou une Tadano est affichée environ 25 % moins cher qu'une Liebherr (autrement dit, une Liebherr environ 33 à 35 % plus cher).</li>
+<li>L'indice de la semaine = 100 × médiane (prix affiché / prix de référence) des annonces avec prix, ramenée à 100 au 10/12/2026. Comparer à caractéristiques égales évite qu'une semaine riche en grues récentes fasse monter l'indice à tort.</li>
+<li>Limites : un prix d'annonce n'est pas un prix de vente, et seule une annonce sur six affiche un prix. L'indice indique une tendance, pas une valeur exacte. Il devient fiable après plusieurs semaines de relevés.</li>
+</ul>
+</details>
+<p class="foot" id="foot"></p>
+</div>
+
+<script>
+// ===== Version 2 : mise à jour directe depuis Mascus, sans Claude =====
+const GM_KEY='gm-indice-grues-v2';
+const EU_CC=new Set('FR DE NL BE LU IT ES PT AT CH PL CZ SK HU RO BG GR HR SI DK SE NO FI IE UK GB EE LV LT RS BA ME MK AL TR CY MT IS'.split(' '));
+const SEGS=['Tous','Liebherr','Grove','Tadano (Faun/Demag)'];
+function gmMaxDate(d){return (d.historique||[]).reduce((m,r)=>r.semaine>m?r.semaine:m,'');}
+function gmUnion(a,b,key){const m=new Map();for(const r of a||[])m.set(key(r),r);for(const r of b||[])if(!m.has(key(r)))m.set(key(r),r);return [...m.values()];}
+function loadData(embed){if(document.body.classList.contains('web'))return embed;let saved=null;try{saved=JSON.parse(localStorage.getItem(GM_KEY)||'null');}catch(e){}
+ if(!saved||!saved.historique)return embed;
+ // on fusionne : les relevés faits depuis cette page s'ajoutent à ceux du fichier
+ const out={...embed};
+ out.historique=gmUnion(embed.historique,saved.historique,r=>r.semaine+'|'+r.segment);
+ out.offre=gmUnion(embed.offre,saved.offre,r=>r.semaine+'|'+r.marque+'|'+r.classe);
+ out.pays=gmUnion(embed.pays,saved.pays,r=>r.semaine+'|'+r.pays);
+ out.vendeurs=gmUnion(embed.vendeurs,saved.vendeurs,r=>r.semaine+'|'+r.vendeur);
+ const dE=(embed.annonces[0]||{}).date_releve||'',dS=(saved.annonces&&saved.annonces[0]||{}).date_releve||'';
+ if(dS>dE)out.annonces=saved.annonces;
+ out.majLocale=saved.majLocale||null;return out;}
+
+function gmCap(b,m){m=(m||'').toUpperCase().replace(/\s+/g,' ');b=(b||'').toUpperCase();let x;
+ if(/FOR PARTS|TEILE|ONDERDELEN|OPHUG/.test(m))return null;
+ if(x=m.match(/\b(LTM|LTC|LTR|LTF|LTL|LRT)\s*-?\s*(1\d{3,4})/))return +x[2].slice(1);
+ if(b==='LIEBHERR'&&(x=m.match(/^(1\d{3,4})\b/)))return +x[1].slice(1);
+ if(x=m.match(/\b(GMK|KMK)\s*-?\s*(\d)(\d{3})/))return +x[3];
+ if(x=m.match(/\bATF\s*-?\s*(\d{2,3})/))return +x[1];
+ if(x=m.match(/\bRTF\s*-?\s*(\d{2,3})/))return +x[1];
+ if(x=m.match(/\bAC\s*-?\s*\d\.(\d{3})/))return +x[1];
+ if(x=m.match(/\bAC\s*-?\s*(\d{2,3})/))return +x[1];
+ if(x=m.match(/\b(GR|TR)\s*-?\s*(\d{3,4})/))return Math.round(+x[2]/10);
+ if(b==='GROVE'&&(x=m.match(/\b(RT|GRT|AT)\s*-?\s*(\d{3,4})/)))return Math.round(+x[2].slice(1)*0.907);
+ return null;}
+const gmGrp=b=>/liebherr/i.test(b)?'Liebherr':/grove/i.test(b)?'Grove':'Tadano (Faun/Demag)';
+const gmCls=t=>t<=60?'40-60 t':t<=100?'61-100 t':t<=200?'101-200 t':t<=350?'201-350 t':'351-650 t';
+const gmMed=a=>{a=a.filter(v=>v!=null&&v!==''&&isFinite(v)).map(Number).sort((x,y)=>x-y);if(!a.length)return '';const k=Math.floor(a.length/2);return a.length%2?a[k]:(a[k-1]+a[k])/2;};
+
+function gmCompute(payload,cur){
+ const date=payload.date,yr=+date.slice(0,4),M=cur.modele,C=M.coefficients,BASE=M.ratio_median_base_segments||{Tous:M.ratio_median_base};
+ const seen=new Set(),all=[];
+ for(const i of payload.items){if(!i||seen.has(i.id))continue;seen.add(i.id);if(!EU_CC.has(i.cc))continue;const t=gmCap(i.b,i.m);if(!t||t<40||t>650)continue;
+  const code=String(i.url||'').split('/').pop().replace('.html','');
+  all.push({code,marque:gmGrp(i.b),modele:String(i.m||'').replace(/\s+/g,' ').trim().slice(0,40),capacite_t:t,classe:gmCls(t),annee:i.y||'',heures:i.u==='h'&&i.r?i.r:'',km:i.u==='km'&&i.r?i.r:'',pays:i.cc,prix_eur:i.p>0?i.p:'',vendeur:String(i.s||'').trim().slice(0,30)});}
+ const priced=all.filter(r=>r.prix_eur).map(r=>{const age=r.annee?yr-r.annee:'';let exclu='';
+  if(/damaged|accident|non working|as-is/i.test(r.modele))exclu='endommagée / hors service';else if(r.prix_eur/r.capacite_t<700)exclu='prix anormalement bas';else if(!r.annee)exclu='année inconnue';
+  let prix_ref='';if(!exclu){prix_ref=Math.round(Math.exp(C.const+C.ln_capacite*Math.log(r.capacite_t)+C.age_ans*age+(r.marque==='Grove'?C.grove:0)+(r.marque.startsWith('Tadano')?C.tadano:0))/100)*100;}
+  return {...r,age,exclu,prix_ref,prix_par_tonne:Math.round(r.prix_eur/r.capacite_t),lien:'https://www.mascus.fr/travaux-publics/grues-tout-terrain/a/'+r.code+'.html',date_releve:date,source:'Mascus (mise à jour depuis la page)'};});
+ const valid=priced.filter(r=>!r.exclu);
+ const hist=SEGS.map(s=>{const v=s==='Tous'?valid:valid.filter(r=>r.marque===s);const ratio=gmMed(v.map(r=>r.prix_eur/r.prix_ref));const base=BASE[s]||BASE.Tous;
+  return {semaine:date,segment:s,indice:ratio===''?'':String(Math.round(1000*ratio/base)/10),annonces_total:s==='Tous'?String(all.length):'',annonces_avec_prix:String(v.length),prix_median_eur:String(Math.round(gmMed(v.map(r=>r.prix_eur))||0))};});
+ const offre=[];for(const c of CLASSES)for(const b of BRANDS){const g=all.filter(r=>r.marque===b&&r.classe===c);if(!g.length)continue;
+  offre.push({semaine:date,marque:b,classe:c,annonces:String(g.length),avec_prix:String(g.filter(r=>r.prix_eur).length),annee_mediane:String(Math.round(gmMed(g.map(r=>r.annee))||'')),heures_mediane:String(Math.round(gmMed(g.map(r=>r.heures))||'')),prix_median_eur:String(Math.round(gmMed(g.map(r=>r.prix_eur))||''))});}
+ const cnt=(k)=>{const m=new Map();for(const r of all)if(r[k])m.set(r[k],(m.get(r[k])||0)+1);return [...m.entries()].sort((a,b)=>b[1]-a[1]);};
+ const pays=cnt('pays').map(([p,n])=>({semaine:date,pays:p,annonces:String(n)}));
+ const vendeurs=cnt('vendeur').slice(0,12).map(([v,n])=>({semaine:date,vendeur:v,annonces:String(n)}));
+ const drop=(arr)=>(arr||[]).filter(r=>r.semaine!==date);
+ const prevCodes=new Set((cur.annonces||[]).map(r=>r.code));const newCodes=new Set(priced.map(r=>r.code));
+ const vendues=(cur.annonces||[]).filter(r=>!r.exclu&&!newCodes.has(r.code)).length;const nouvelles=priced.filter(r=>!prevCodes.has(r.code)).length;
+ return {...cur,historique:[...drop(cur.historique),...hist],offre:[...drop(cur.offre),...offre],pays:[...drop(cur.pays),...pays],vendeurs:[...drop(cur.vendeurs),...vendeurs],annonces:priced,
+  majLocale:{date,total:all.length,avec_prix:valid.length,vendues,nouvelles}};}
+
+function gmApply(payload){const st=document.getElementById('maj-status');
+ try{if(!payload||!Array.isArray(payload.items)||!payload.items.length)throw new Error('relevé vide');
+  const next=gmCompute(payload,DATA);const keep={historique:next.historique,offre:next.offre,pays:next.pays,vendeurs:next.vendeurs,annonces:next.annonces,majLocale:next.majLocale};
+  localStorage.setItem(GM_KEY,JSON.stringify(keep));sessionStorage.setItem('gm-just-updated','1');
+  if(st)st.textContent='✓ Relevé reçu : mise à jour de la page…';setTimeout(()=>location.reload(),600);}
+ catch(e){if(st)st.textContent='Le relevé n\'a pas pu être lu ('+e.message+'). Réessayez depuis l\'onglet Mascus.';}}
+
+window.addEventListener('message',(ev)=>{if(!/^https:\/\/(www\.)?mascus\.fr$/.test(ev.origin))return;if(ev.data&&ev.data.type==='gm-releve')gmApply(ev.data);});
+
+// Le favori (bookmarklet) : il s'exécute sur www.mascus.fr, relève les annonces et les renvoie à cette page.
+const GM_BOOKMARKLET=`(async()=>{if(location.hostname!=='www.mascus.fr'){alert('Ouvrez d\\'abord www.mascus.fr (bouton « Ouvrir Mascus » de votre page Indice), puis cliquez à nouveau sur ce favori.');return;}
+const B=/^(liebherr|grove|tadano|tadano faun|faun|demag|terex demag)$/i,box=document.createElement('div');
+box.style.cssText='position:fixed;z-index:2147483647;top:14px;right:14px;background:#16171a;color:#f5b400;padding:14px 18px;border-radius:10px;font:600 15px sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:360px';document.body.append(box);
+const out=[],seen=new Set();
+try{for(const c of ['grues-tout-terrain','grues-mobiles']){for(let p=1;p<=90;p++){box.textContent='Relevé grues en cours… '+c+' page '+p+' · '+out.length+' annonces';
+const h=await(await fetch('/travaux-publics/'+c+(p>1?'?page='+p:''),{credentials:'omit'})).text();const m=h.match(/<script id="__NEXT_DATA__"[^>]*>([\\s\\S]*?)<\\/script>/);if(!m)break;
+const it=((((JSON.parse(m[1]).props||{}).pageProps||{}).searchRes||{}).searchData||{}).items||[];if(!it.length)break;
+for(const i of it){if(!B.test((i.brand||'').trim())||seen.has(i.productId))continue;seen.add(i.productId);out.push({id:i.productId,b:i.brand,m:i.model,y:i.yearOfManufacture,r:i.meterReadout,u:i.meterReadoutUnit,cc:i.locationCountryCode,p:i.priceEURO,s:i.companyName,url:i.assetUrl});}
+await new Promise(r=>setTimeout(r,350));}}}catch(e){box.textContent='Erreur pendant le relevé : '+e.message;return;}
+const d=new Date(),payload={type:'gm-releve',date:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),items:out};
+if(window.opener&&!window.opener.closed){window.opener.postMessage(payload,'*');box.textContent='✓ '+out.length+' annonces envoyées à votre page Indice. Vous pouvez fermer cet onglet.';return;}
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));a.download='releve-grues-'+payload.date+'.json';document.body.append(a);a.click();
+box.textContent='✓ Relevé téléchargé ('+out.length+' annonces). Importez le fichier « '+a.download+' » dans votre page Indice.';})();`;
+</script>
+<script id="gm-data" type="application/json">__DATA__</script>
+<script>
+const PRISTINE='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const EMBED=JSON.parse(document.getElementById('gm-data').textContent);
+const DATA=loadData(EMBED);
+const L=d3.formatLocale({decimal:',',thousands:' ',grouping:[3],currency:['',' €']});
+const fEur=L.format('$,.0f'),fInt=L.format(',.0f'),fDec=L.format(',.1f');
+const fK=v=>v>=1e6?L.format(',.2f')(v/1e6)+' M€':L.format(',.0f')(v/1e3)+' k€';
+const BRANDS=['Liebherr','Grove','Tadano (Faun/Demag)'],CLASSES=['40-60 t','61-100 t','101-200 t','201-350 t','351-650 t'];
+const COLS=['var(--c1)','var(--c2)','var(--c3)'];
+const col=b=>COLS[Math.max(0,BRANDS.indexOf(b))];
+const segCol=s=>s==='Tous'?'var(--fg)':col(s);
+const pD=d3.utcParse('%Y-%m-%d'),fD=s=>{const d=pD(s);return d?d3.utcFormat('%d/%m/%Y')(d):s};
+const $=id=>document.getElementById(id);
+const safe=u=>typeof u==='string'&&/^https?:\/\//.test(u);
+function legend(el,items){el.replaceChildren(...items.map(([l,c])=>{const s=document.createElement('span'),i=document.createElement('i');i.style.background=c;s.append(i,l);return s;}));}
+function tip(box){const t=document.createElement('div');t.className='tt';t.hidden=true;box.append(t);return{show(ev,lines){t.replaceChildren(...lines.map((l,k)=>{const d=document.createElement('div');d.textContent=l;if(!k)d.style.fontWeight='600';return d;}));t.hidden=false;const r=box.getBoundingClientRect();let x=ev.clientX-r.left+12;if(x+t.offsetWidth>r.width)x=Math.max(0,ev.clientX-r.left-t.offsetWidth-12);t.style.left=x+'px';t.style.top=(ev.clientY-r.top+12)+'px';},hide(){t.hidden=true;}};}
+
+// Chiffres clés
+const hist=DATA.historique.map(r=>({...r,indice:+r.indice}));
+const tous=hist.filter(r=>r.segment==='Tous').sort((a,b)=>a.semaine<b.semaine?-1:1);
+const last=tous[tous.length-1],prev=tous.length>1?tous[tous.length-2]:null;
+const variation=prev?Math.round((last.indice-prev.indice)*10)/10:null;
+if(variation==null){
+ $('resume').textContent=`Premier relevé le ${fD(last.semaine)} : l'indice part de la base ${fDec(last.indice)}, calculée sur ${fInt(+last.annonces_avec_prix)} annonces avec prix parmi ${fInt(+last.annonces_total)} grues en vente. La tendance apparaîtra au fil des relevés.`;}
+else{
+ $('resume').textContent=`Au ${fD(last.semaine)}, l'indice est à ${fDec(last.indice)}, soit ${variation>0?'+':''}${fDec(variation)} point(s) par rapport au relevé du ${fD(prev.semaine)}, sur ${fInt(+last.annonces_total)} grues en vente.`;}
+// ===== Bandeau principal =====
+function toast(m,ms){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),ms||2800);}
+$('h-indice').textContent=fDec(last.indice);
+const badge=$('h-badge'),verdict=$('h-verdict');
+if(variation==null){badge.textContent='Base de départ';badge.className='hero-badge flat';verdict.textContent='Premier relevé : point de référence du marché';}
+else{const s=variation>0.4?'up':variation<-0.4?'down':'flat';badge.textContent=(variation>0?'▲ +':variation<0?'▼ ':'■ ')+fDec(variation)+' pt';badge.className='hero-badge '+s;
+ verdict.textContent=s==='up'?'Les prix montent':s==='down'?'Les prix baissent':'Marché stable';}
+const ecart=last.indice-100;$('h-mark').style.left=Math.max(0,Math.min(100,50+ecart*2.5))+'%';
+if(Math.abs(ecart)>=0.05&&variation!=null) verdict.textContent+=` · ${ecart>0?'+':''}${fDec(ecart)} % depuis le 10/12/2026`;
+$('h-date').textContent=`Dernier relevé : ${fD(last.semaine)} · ${tous.length} relevé${tous.length>1?'s':''}`;
+const lastBy=b=>{const r=hist.filter(x=>x.segment===b).sort((a,c)=>a.semaine<c.semaine?-1:1);return [r[r.length-1],r.length>1?r[r.length-2]:null];};
+$('h-marques').replaceChildren(...BRANDS.map(b=>{const [l,p]=lastBy(b);const d=document.createElement('div');d.className='bc';d.style.setProperty('--c',['#d97757','#5b8fd1','#7fb36a'][BRANDS.indexOf(b)]);
+ const n=document.createElement('span');n.className='bn';n.textContent=b.replace(' (Faun/Demag)','');const v=document.createElement('span');v.className='bv';v.textContent=l?fDec(l.indice):'—';
+ if(l&&p){const dd=document.createElement('span');dd.className='bd';const x=Math.round((l.indice-p.indice)*10)/10;dd.textContent=(x>0?'▲ +':x<0?'▼ ':'= ')+fDec(x);v.append(dd);}d.append(n,v);return d;}));
+(function spark(){const el=$('h-spark');el.replaceChildren();const W=el.clientWidth||300,H=70;const pts=tous.map(r=>({d:pD(r.semaine),v:r.indice}));
+ const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label',"Tendance de l'indice");
+ if(pts.length<2){svg.append('line').attr('x1',4).attr('x2',W-4).attr('y1',H/2).attr('y2',H/2).style('stroke','rgba(255,255,255,.25)').style('stroke-dasharray','4 4');
+  svg.append('circle').attr('cx',W-8).attr('cy',H/2).attr('r',6).style('fill','#f5b400');svg.append('text').attr('x',4).attr('y',H/2-10).style('fill','rgba(255,255,255,.6)').style('font-size','12px').text('La courbe se dessine à partir du 2e relevé');return;}
+ const x=d3.scaleUtc().domain(d3.extent(pts,p=>p.d)).range([6,W-8]),y=d3.scaleLinear().domain([Math.min(95,d3.min(pts,p=>p.v)),Math.max(105,d3.max(pts,p=>p.v))]).range([H-6,6]);
+ svg.append('line').attr('x1',0).attr('x2',W).attr('y1',y(100)).attr('y2',y(100)).style('stroke','rgba(255,255,255,.25)').style('stroke-dasharray','4 4');
+ svg.append('path').datum(pts).attr('fill','none').style('stroke','#f5b400').attr('stroke-width',3).attr('d',d3.line().x(p=>x(p.d)).y(p=>y(p.v)));
+ const lp=pts[pts.length-1];svg.append('circle').attr('cx',x(lp.d)).attr('cy',y(lp.v)).attr('r',5).style('fill','#fff');})();
+const C=DATA.modele.coefficients;
+$('f-decote').textContent='−'+fDec((1-Math.exp(C.age_ans))*100)+' %';
+$('f-prime').textContent='+'+L.format(',.0f')((Math.exp(-C.grove)-1)*100)+' %';
+$('f-total').textContent=fInt(+last.annonces_total);
+$('f-median').textContent=fK(+last.prix_median_eur);
+// ===== Bouton de mise à jour (version 2) =====
+$('bm').href='javascript:'+encodeURIComponent(GM_BOOKMARKLET);
+$('bm').addEventListener('click',(e)=>{e.preventDefault();toast('Glissez ce bouton dans votre barre de favoris (ne cliquez pas ici).');});
+$('btn-maj').addEventListener('click',()=>{const p=$('maj-panel');p.hidden=!p.hidden;});
+$('btn-mascus').addEventListener('click',()=>{const w=window.open('https://www.mascus.fr/travaux-publics/grues-tout-terrain','gm_mascus');$('maj-status').textContent=w?'Onglet Mascus ouvert : cliquez sur le favori « ⟳ Relevé grues » dans cet onglet.':'Le navigateur a bloqué l\'ouverture : autorisez les fenêtres pop-up pour cette page.';});
+$('imp').addEventListener('change',async(e)=>{const f=e.target.files[0];if(!f)return;try{gmApply(JSON.parse(await f.text()));}catch(err){$('maj-status').textContent='Fichier illisible : '+err.message;}});
+$('btn-save').hidden=!DATA.majLocale;
+$('btn-save').addEventListener('click',()=>{const keep={...EMBED,historique:DATA.historique,offre:DATA.offre,pays:DATA.pays,vendeurs:DATA.vendeurs,annonces:DATA.annonces};
+ const json=JSON.stringify(keep).replace(/<\//g,'<\\/');const html=PRISTINE.replace(/(<script id="gm-data" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='Indice grues occasion '+last.semaine+'.html';document.body.append(a);a.click();a.remove();toast('Fichier enregistré dans vos téléchargements.');});
+if(sessionStorage.getItem('gm-just-updated')&&DATA.majLocale){sessionStorage.removeItem('gm-just-updated');const m=DATA.majLocale;
+ toast(`Mise à jour faite : ${fInt(m.total)} grues en vente, ${fInt(m.avec_prix)} prix exploitables, ${m.vendues} annonce(s) avec prix disparue(s), ${m.nouvelles} nouvelle(s).`,7000);}
+if(DATA.majLocale)$('h-date').textContent+=' · mis à jour depuis cette page';
+$('foot').textContent=`Données : Mascus (annonces publiques) et presse spécialisée · dernier relevé le ${fD(last.semaine)}.`;
+
+function drawIndice(){const el=$('chart-indice');el.replaceChildren();const rows=hist.map(r=>({seg:r.segment,d:pD(r.semaine),v:r.indice}));
+ legend($('leg-indice'),[...new Set(rows.map(r=>r.seg))].map(s=>[s==='Tous'?'Tous segments':s,segCol(s)]));
+ const W=el.clientWidth||600,H=260,m={t:10,r:36,b:28,l:46};const ext=d3.extent(rows,r=>r.d);if(+ext[0]===+ext[1]){ext[0]=d3.utcDay.offset(ext[0],-7);ext[1]=d3.utcDay.offset(ext[1],7);}
+ const x=d3.scaleUtc().domain(ext).range([m.l,W-m.r]);const y=d3.scaleLinear().domain([Math.min(90,d3.min(rows,r=>r.v)-2),Math.max(110,d3.max(rows,r=>r.v)+2)]).nice().range([H-m.b,m.t]);
+ const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label',"Évolution de l'indice");
+ svg.append('g').attr('class','grid').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-m.l-m.r)).tickFormat(''));
+ svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(100)).attr('y2',y(100)).style('stroke','var(--axis)').style('stroke-dasharray','4 3');
+ svg.append('g').attr('class','axis').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(Math.max(2,Math.floor(W/110))).tickFormat(d3.utcFormat('%d/%m/%y')));
+ svg.append('g').attr('class','axis').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5));
+ const tp=tip(el);for(const [seg,pts] of d3.group(rows,r=>r.seg)){pts.sort((a,b)=>a.d-b.d);
+  svg.append('path').datum(pts).attr('fill','none').style('stroke',segCol(seg)).attr('stroke-width',seg==='Tous'?2.5:1.5).attr('d',d3.line().x(p=>x(p.d)).y(p=>y(p.v)));
+  svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx',p=>x(p.d)).attr('cy',p=>y(p.v)).attr('r',seg==='Tous'?5:3.5).style('fill',segCol(seg))
+   .on('pointermove',(ev,p)=>tp.show(ev,[seg==='Tous'?'Tous segments':seg,d3.utcFormat('%d/%m/%Y')(p.d),'Indice '+fDec(p.v)])).on('pointerleave',()=>tp.hide());}}
+
+function drawOffre(){const el=$('chart-offre');el.replaceChildren();legend($('leg-offre'),BRANDS.map(b=>[b,col(b)]));
+ const lastW=d3.max(DATA.offre,r=>r.semaine);const rows=DATA.offre.filter(r=>r.semaine===lastW).map(r=>({b:r.marque,c:r.classe,n:+r.annonces,a:r.annee_mediane,h:r.heures_mediane}));
+ const W=el.clientWidth||400,bh=12,gap=14,m={t:4,r:34,b:20,l:72};const H=m.t+m.b+CLASSES.length*(BRANDS.length*bh+gap);
+ const y0=d3.scaleBand().domain(CLASSES).range([m.t,H-m.b]).paddingInner(0.15),y1=d3.scaleBand().domain(BRANDS).range([0,y0.bandwidth()]).padding(0.1);
+ const x=d3.scaleLinear().domain([0,d3.max(rows,r=>r.n)||1]).nice().range([m.l,W-m.r]);
+ const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label','Grues en vente par classe et marque');
+ svg.append('g').attr('class','axis').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y0).tickSize(0)).select('.domain').remove();
+ svg.append('g').attr('class','axis').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(4));
+ const tp=tip(el),g=svg.append('g');
+ g.selectAll('rect').data(rows).join('rect').attr('x',m.l).attr('y',r=>y0(r.c)+y1(r.b)).attr('height',y1.bandwidth()).attr('width',r=>Math.max(0,x(r.n)-m.l)).style('fill',r=>col(r.b))
+  .on('pointermove',(ev,r)=>tp.show(ev,[r.b+' · '+r.c,r.n+' annonces','Année médiane '+(r.a||'—'),'Heures médianes '+(r.h?fInt(+r.h):'—')])).on('pointerleave',()=>tp.hide());
+ g.selectAll('text').data(rows).join('text').attr('x',r=>x(r.n)+4).attr('y',r=>y0(r.c)+y1(r.b)+y1.bandwidth()/2).attr('dy','0.35em').text(r=>r.n);}
+
+function drawDepr(){const el=$('chart-depr');el.replaceChildren();legend($('leg-depr'),BRANDS.map(b=>[b,col(b)]));
+ const rows=DATA.annonces.filter(r=>!r.exclu&&r.age!=null&&r.age!==''&&+r.prix_eur>0).map(r=>({...r,age:+r.age,p:+r.prix_eur,t:+r.capacite_t}));
+ const W=el.clientWidth||400,H=280,m={t:10,r:12,b:34,l:58};
+ const x=d3.scaleLinear().domain([0,d3.max(rows,r=>r.age)||30]).nice().range([m.l,W-m.r]),y=d3.scaleLog().domain(d3.extent(rows,r=>r.p)).nice().range([H-m.b,m.t]),rr=d3.scaleSqrt().domain([40,650]).range([3,10]);
+ const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label',"Prix selon l'âge");
+ svg.append('g').attr('class','axis').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(6));
+ svg.append('g').attr('class','axis').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(v=>{const s=String(v)[0];return(s==='1'||s==='3')?fK(v):'';}));
+ svg.append('text').attr('x',W-m.r).attr('y',H-4).attr('text-anchor','end').text('Âge (années)');
+ const tp=tip(el);svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx',r=>x(r.age)).attr('cy',r=>y(r.p)).attr('r',r=>rr(r.t)).style('fill',r=>col(r.marque)).style('fill-opacity',.7)
+  .on('pointermove',(ev,r)=>tp.show(ev,[r.modele,Math.round(+r.annee)+' · '+r.capacite_t+' t · '+r.pays,'Prix '+fEur(r.p),'Cote '+(r.prix_ref?fEur(+r.prix_ref):'—')])).on('pointerleave',()=>tp.hide());}
+
+// Estimation
+const M=DATA.modele;
+function estime(b,t,age){const c=M.coefficients;return Math.exp(c.const+c.ln_capacite*Math.log(t)+c.age_ans*age+(b==='Grove'?c.grove:0)+(b==='Tadano'?c.tadano:0));}
+function drawCote(){const b=$('est-marque').value;const tb=$('cote');tb.replaceChildren();
+ for(const c of [40,60,100,130,220,300,450]){const tr=tb.insertRow();tr.insertCell().textContent=c+' t'+(c>350?' *':'');for(const a of [3,5,10,15,20]){const td=tr.insertCell();td.className='n';td.textContent=fEur(Math.round(estime(b,c,a)/1000)*1000);}}
+ const t=+$('est-cap').value,an=+$('est-annee').value,refY=+M.date_base.slice(0,4);
+ $('est-res').textContent=(t>=40&&t<=650&&an>1980)?fEur(Math.round(estime(b,t,Math.max(0,refY-an))/1000)*1000):'—';}
+['est-marque','est-cap','est-annee'].forEach(id=>$(id).addEventListener('input',drawCote));
+
+function barList(id,rows,lab){const lastW=d3.max(rows,r=>r.semaine);const rs=rows.filter(r=>r.semaine===lastW).map(r=>({l:r[lab],n:+r.annonces})).sort((a,b)=>b.n-a.n).slice(0,12);const mx=d3.max(rs,r=>r.n)||1;
+ $(id).replaceChildren(...rs.map(r=>{const row=document.createElement('div');row.className='bar-row';const a=document.createElement('span');a.textContent=r.l;a.title=r.l;const w=document.createElement('div'),b=document.createElement('div');b.className='bar';b.style.width=(100*r.n/mx)+'%';w.append(b);const n=document.createElement('span');n.textContent=r.n;n.style.textAlign='right';row.append(a,w,n);return row;}));}
+
+function drawVeille(){const tb=$('veille');tb.replaceChildren();for(const r of [...DATA.veille].sort((a,b)=>String(b.date).localeCompare(String(a.date)))){const tr=tb.insertRow();
+ tr.insertCell().textContent=r.date&&r.date.length===10?fD(r.date):r.date;tr.insertCell().textContent=r.acteur;tr.insertCell().textContent=r.type;
+ const rs=tr.insertCell();rs.textContent=r.resume;rs.style.whiteSpace='normal';rs.style.minWidth='260px';const sc=tr.insertCell();
+ if(safe(r.source)){const a=document.createElement('a');a.href=r.source;a.target='_blank';a.rel='noopener';a.textContent=new URL(r.source).hostname.replace('www.','');sc.append(a);}else sc.textContent=r.source||'';}}
+
+const COLSA=[['modele','Modèle'],['marque','Marque'],['capacite_t','Capacité (t)',1],['annee','Année',1],['heures','Heures',1],['pays','Pays'],['prix_eur','Prix HT',1],['prix_ref','Cote',1],['ecart','Écart',1],['exclu','Remarque'],['lien','Annonce']];
+let sortK='prix_eur',sortD=-1;
+const ann=DATA.annonces.map(r=>({...r,ecart:r.prix_ref?Math.round(100*(+r.prix_eur/+r.prix_ref-1)):null}));
+$('ann-head').replaceChildren(...COLSA.map(([k,l,n])=>{const th=document.createElement('th');th.textContent=l;if(n)th.className='n';if(k!=='lien'){th.classList.add('sort');th.addEventListener('click',()=>{sortD=sortK===k?-sortD:-1;sortK=k;drawAnn();});}return th;}));
+function drawAnn(){const fm=$('f-marque').value,fc=$('f-classe').value,q=$('f-txt').value.toLowerCase().replace(/\s+/g,'');
+ const rows=ann.filter(r=>(!fm||r.marque===fm)&&(!fc||r.classe===fc)&&(!q||String(r.modele).toLowerCase().replace(/\s+/g,'').includes(q)))
+  .sort((a,b)=>{const x=a[sortK],y=b[sortK];const nx=+x,ny=+y;if(x===''||x==null)return 1;if(y===''||y==null)return -1;return (isFinite(nx)&&isFinite(ny)?nx-ny:String(x).localeCompare(String(y)))*sortD;});
+ const tb=$('annonces');tb.replaceChildren();for(const r of rows){const tr=tb.insertRow();if(r.exclu)tr.className='ex';const c=(v,n)=>{const td=tr.insertCell();if(n)td.className='n';td.textContent=v;};
+  c(r.modele);c(r.marque);c(r.capacite_t,1);c(r.annee?String(Math.round(+r.annee)):'—',1);c(r.heures?fInt(+r.heures):(r.km?fInt(+r.km)+' km':'—'),1);c(r.pays);c(fEur(+r.prix_eur),1);c(r.prix_ref?fEur(+r.prix_ref):'—',1);c(r.ecart==null?'—':(r.ecart>0?'+':'')+r.ecart+' %',1);c(r.exclu||'');
+  const tl=tr.insertCell();if(safe(r.lien)){const a=document.createElement('a');a.href=r.lien;a.target='_blank';a.rel='noopener';a.textContent='Voir';tl.append(a);}}}
+['f-marque','f-classe','f-txt'].forEach(id=>$(id).addEventListener('input',drawAnn));
+
+function drawCharts(){drawIndice();drawOffre();drawDepr();}
+drawCharts();drawCote();barList('bars-vendeurs',DATA.vendeurs,'vendeur');barList('bars-pays',DATA.pays,'pays');drawVeille();drawAnn();
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawCharts,150);});
+</script>
+</body>
+</html>
